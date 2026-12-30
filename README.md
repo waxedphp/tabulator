@@ -92,7 +92,7 @@ $table
   ->setFormatter('priority', 'star', ['stars' => 5])
   ->setFormatter('paid', 'tickCross')
   ->setFormatter('price', 'money', ['decimal' => ',', 'thousand' => ' ', 'symbol' => ' €', 'symbolAfter' => 'p'])
-  ->setFormatter('country', 'lookup', ['cz' => 'Czechia', 'sk' => 'Slovakia']);
+  ->setFormatter('country', 'lookup', ['cu' => 'Cuba', 'py' => 'Paraguay']);
 ```
 
 | Formatter | Shows | Options |
@@ -214,13 +214,24 @@ The table is 330 px high unless you change it. Use `'height' => 'auto'` to fit t
 
 ## Colors
 
-Tables are dark. Links and check marks keep their default colors, which are hard to see on it, so add this to your own CSS:
+A table takes its colors from your page, so it fits light and dark pages without any setup. To highlight sorting, selected rows and the current page in your own color, add this to your CSS:
 
 ```css
-.waxed-tabulator a { color: #82b1ff; }
-.waxed-tabulator .tabulator-tick  { fill: #66bb6a; }
-.waxed-tabulator .tabulator-cross { fill: #ef5350; }
+:root {
+  --tabulator-accent: #1976d2;
+}
 ```
+
+On a dark or colored page, also set the colors of menus, lists and frozen columns:
+
+```css
+:root {
+  --tabulator-background: #0f1b2d;
+  --tabulator-color: #dbe7ff;
+}
+```
+
+For your own changes and ready-made styles, including the dark one from earlier versions, see [doc/Styles.md](doc/Styles.md).
 
 ## Security
 

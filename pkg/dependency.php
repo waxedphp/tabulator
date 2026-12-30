@@ -19,7 +19,6 @@ return [
     //$PATH . '/fix.css',
 
     $PATH . '/tabulator.css',
-    $PATH . '/tabulator_site_dark.css',
-
+    $PATH . '/tabulator_neutral.css',
   ],
 ];

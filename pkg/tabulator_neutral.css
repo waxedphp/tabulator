@@ -1,0 +1,425 @@
+/*
+ * Neutral style for Tabulator: takes its colors from the page.
+ *
+ * Load it after tabulator.css, instead of tabulator_site_dark.css.
+ * Text has the color of the surrounding page, backgrounds are transparent,
+ * and lines and shades are made from the color of the text. That's why
+ * it fits light, dark and colored pages.
+ *
+ * Optional settings. Set them on :root, because menus and lists
+ * are placed outside the table:
+ *   --tabulator-accent      sorting, selected rows, current page, editing
+ *   --tabulator-background  parts that can't be transparent: menus, lists,
+ *   --tabulator-color       frozen columns, dragged rows, messages
+ */
+
+.tabulator,
+.tabulator-popup-container,
+.tabulator-print-table,
+.tabulator-toggle {
+  --_accent: var(--tabulator-accent, currentColor);
+  --_solid: var(--tabulator-background, Canvas);
+  --_solid-text: var(--tabulator-color, CanvasText);
+  --_line: color-mix(in srgb, currentColor 22%, transparent);
+  --_line-strong: color-mix(in srgb, currentColor 45%, transparent);
+  --_shade-1: color-mix(in srgb, currentColor 4%, transparent);
+  --_shade-2: color-mix(in srgb, currentColor 8%, transparent);
+  --_shade-3: color-mix(in srgb, currentColor 15%, transparent);
+  --_selected: color-mix(in srgb, var(--_accent) 20%, transparent);
+  --_selected-hover: color-mix(in srgb, var(--_accent) 28%, transparent);
+}
+
+/* The table */
+
+.tabulator {
+  border-color: var(--_line);
+  background-color: transparent;
+  color: inherit;
+}
+.tabulator .tabulator-tableholder .tabulator-table {
+  background-color: transparent;
+  color: inherit;
+}
+.tabulator .tabulator-tableholder .tabulator-placeholder .tabulator-placeholder-contents {
+  color: inherit;
+  opacity: .6;
+}
+.tabulator .tabulator-col-resize-guide,
+.tabulator .tabulator-row-resize-guide {
+  background-color: var(--_line-strong);
+}
+
+/* Header */
+
+.tabulator .tabulator-header {
+  border-bottom-color: var(--_line-strong);
+  background-color: var(--_shade-2);
+  color: inherit;
+}
+.tabulator .tabulator-header .tabulator-col {
+  border-right-color: var(--_line);
+  background: transparent;
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-group-cols {
+  border-top-color: var(--_line);
+}
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-title .tabulator-title-editor {
+  border-color: var(--_line-strong);
+  background: var(--_solid);
+  color: var(--_solid-text);
+}
+.tabulator .tabulator-header .tabulator-calcs-holder {
+  border-top-color: var(--_line);
+  border-bottom-color: var(--_line);
+  background: var(--_shade-1) !important;
+}
+.tabulator .tabulator-header .tabulator-calcs-holder .tabulator-row {
+  background: transparent !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover {
+    background-color: var(--_shade-2);
+  }
+}
+
+/* Sorting arrows */
+
+.tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter .tabulator-arrow,
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=none] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-bottom-color: var(--_line-strong);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=none] .tabulator-col-content .tabulator-col-sorter {
+  color: inherit;
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=ascending] .tabulator-col-content .tabulator-col-sorter,
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=descending] .tabulator-col-content .tabulator-col-sorter {
+  color: var(--_accent);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=ascending] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-bottom-color: var(--_accent);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=descending] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-top-color: var(--_accent);
+  border-bottom-color: transparent;
+  color: var(--_accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=none] .tabulator-col-content .tabulator-col-sorter.tabulator-col-sorter-element .tabulator-arrow:hover,
+  .tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=ascending] .tabulator-col-content .tabulator-col-sorter.tabulator-col-sorter-element .tabulator-arrow:hover {
+    border-bottom-color: currentColor;
+  }
+  .tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort=descending] .tabulator-col-content .tabulator-col-sorter.tabulator-col-sorter-element .tabulator-arrow:hover {
+    border-top-color: currentColor;
+  }
+}
+
+/* Rows and cells */
+
+.tabulator-row {
+  background-color: transparent;
+}
+.tabulator-row.tabulator-row-even {
+  background-color: var(--_shade-1);
+}
+.tabulator-row.tabulator-selected {
+  background-color: var(--_selected);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-row.tabulator-selectable:hover {
+    background-color: var(--_shade-2);
+  }
+  .tabulator-row.tabulator-selected:hover {
+    background-color: var(--_selected-hover);
+  }
+}
+.tabulator-row .tabulator-cell {
+  border-right-color: var(--_line);
+  color: inherit;
+}
+.tabulator-row .tabulator-cell.tabulator-row-header {
+  border-right-color: var(--_line);
+  border-bottom-color: var(--_line);
+  background: var(--_shade-2);
+}
+.tabulator-row .tabulator-cell .tabulator-tick,
+.tabulator-row .tabulator-cell .tabulator-cross {
+  fill: currentColor;
+}
+.tabulator-row .tabulator-cell.tabulator-row-handle .tabulator-row-handle-box .tabulator-row-handle-bar {
+  background: var(--_line-strong);
+}
+.tabulator-row .tabulator-responsive-collapse {
+  border-top-color: var(--_line);
+  border-bottom-color: var(--_line);
+}
+.tabulator-row .tabulator-cell .tabulator-responsive-collapse-toggle {
+  background: var(--_shade-3);
+  color: inherit;
+}
+.tabulator-row .tabulator-cell .tabulator-responsive-collapse-toggle svg {
+  stroke: currentColor;
+}
+
+/* Editing */
+
+.tabulator-row .tabulator-cell.tabulator-editing {
+  border-color: var(--_accent);
+}
+.tabulator-row .tabulator-cell.tabulator-editing input {
+  color: inherit;
+}
+.tabulator-row .tabulator-cell.tabulator-validation-fail {
+  border-color: #d32f2f;
+}
+.tabulator-row .tabulator-cell.tabulator-validation-fail input,
+.tabulator-row .tabulator-cell.tabulator-validation-fail select {
+  color: #d32f2f;
+}
+
+/* Totals */
+
+.tabulator .tabulator-tableholder .tabulator-table .tabulator-row.tabulator-calcs {
+  background: var(--_shade-2) !important;
+}
+.tabulator .tabulator-tableholder .tabulator-table .tabulator-row.tabulator-calcs.tabulator-calcs-top {
+  border-bottom-color: var(--_line);
+}
+.tabulator .tabulator-tableholder .tabulator-table .tabulator-row.tabulator-calcs.tabulator-calcs-bottom {
+  border-top-color: var(--_line);
+}
+
+/* Groups */
+
+.tabulator-row.tabulator-group,
+.tabulator-print-table .tabulator-print-table-group {
+  border-color: var(--_line);
+  background: var(--_shade-3);
+  color: inherit;
+}
+.tabulator-row.tabulator-group span,
+.tabulator-print-table .tabulator-print-table-group span {
+  color: inherit;
+  opacity: .7;
+}
+.tabulator-row.tabulator-group .tabulator-arrow,
+.tabulator-print-table .tabulator-print-table-group .tabulator-arrow {
+  border-left-color: currentColor;
+}
+.tabulator-row.tabulator-group.tabulator-group-visible .tabulator-arrow,
+.tabulator-print-table .tabulator-print-table-group.tabulator-group-visible .tabulator-arrow {
+  border-left-color: transparent;
+  border-top-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-row.tabulator-group:hover,
+  .tabulator-print-table .tabulator-print-table-group:hover {
+    background-color: var(--_shade-2);
+  }
+}
+
+/* Trees */
+
+.tabulator-row .tabulator-cell .tabulator-data-tree-branch,
+.tabulator-print-table .tabulator-data-tree-branch {
+  border-left-color: var(--_line);
+  border-bottom-color: var(--_line);
+}
+.tabulator-row .tabulator-cell .tabulator-data-tree-control,
+.tabulator-print-table .tabulator-data-tree-control {
+  border-color: currentColor;
+  background: var(--_shade-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-row .tabulator-cell .tabulator-data-tree-control:hover,
+  .tabulator-print-table .tabulator-data-tree-control:hover {
+    background: var(--_shade-3);
+  }
+}
+.tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-collapse:after,
+.tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-expand,
+.tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-expand:after,
+.tabulator-print-table .tabulator-data-tree-control .tabulator-data-tree-control-collapse:after,
+.tabulator-print-table .tabulator-data-tree-control .tabulator-data-tree-control-expand,
+.tabulator-print-table .tabulator-data-tree-control .tabulator-data-tree-control-expand:after {
+  background: currentColor;
+}
+
+/* Footer */
+
+.tabulator .tabulator-footer {
+  border-top-color: var(--_line);
+  background-color: var(--_shade-2);
+  color: inherit;
+}
+.tabulator .tabulator-footer .tabulator-paginator,
+.tabulator .tabulator-footer .tabulator-paginator label,
+.tabulator .tabulator-footer .tabulator-page-counter {
+  color: inherit;
+}
+.tabulator .tabulator-footer .tabulator-calcs-holder {
+  border-top-color: var(--_line);
+  border-bottom-color: var(--_line);
+  background: var(--_shade-1) !important;
+}
+.tabulator .tabulator-footer .tabulator-calcs-holder .tabulator-row {
+  background: transparent !important;
+  color: inherit !important;
+}
+.tabulator .tabulator-footer .tabulator-page {
+  border-color: var(--_line);
+  background: transparent;
+  color: inherit;
+}
+.tabulator .tabulator-footer .tabulator-page.active {
+  border-color: var(--_accent);
+  background: var(--_shade-3);
+  color: var(--_accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabulator .tabulator-footer .tabulator-page:not(disabled):hover {
+    background: var(--_shade-3);
+    color: inherit;
+  }
+}
+.tabulator .tabulator-footer .tabulator-page-size {
+  border-color: var(--_line);
+  background: var(--_solid);
+  color: var(--_solid-text);
+}
+.tabulator .tabulator-footer .tabulator-spreadsheet-tabs .tabulator-spreadsheet-tab {
+  border-color: var(--_line);
+}
+.tabulator .tabulator-footer .tabulator-spreadsheet-tabs .tabulator-spreadsheet-tab.tabulator-spreadsheet-tab-active {
+  background: var(--_shade-3);
+}
+
+/* Selected cells */
+
+.tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range,
+.tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range-cell-active {
+  border-color: var(--_accent);
+}
+.tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range.tabulator-range-active::after,
+.tabulator.tabulator-rtl .tabulator-tableholder .tabulator-range-overlay .tabulator-range.tabulator-range-active::after,
+.tabulator-range-fill-handle {
+  background-color: var(--_accent);
+}
+.tabulator-row .tabulator-cell.tabulator-range-selected:not(.tabulator-range-only-cell-selected):not(.tabulator-range-row-header) {
+  background-color: var(--_selected);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-range-highlight,
+.tabulator-row.tabulator-range-highlight .tabulator-cell.tabulator-range-row-header {
+  background-color: var(--_shade-3);
+  color: inherit;
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-range-selected,
+.tabulator-row.tabulator-range-highlight.tabulator-range-selected .tabulator-cell.tabulator-range-row-header,
+.tabulator-row.tabulator-range-selected .tabulator-cell.tabulator-range-row-header {
+  background-color: var(--_selected-hover);
+  color: inherit;
+}
+
+/* Switches */
+
+.tabulator-toggle {
+  border-color: var(--_line-strong);
+  background: var(--_shade-2);
+}
+.tabulator-toggle.tabulator-toggle-on {
+  background: var(--_accent);
+}
+.tabulator-toggle .tabulator-toggle-switch {
+  border-color: var(--_line-strong);
+  background: var(--_solid);
+}
+
+/* Parts that cover others, so they can't be transparent */
+
+.tabulator .tabulator-header .tabulator-frozen,
+.tabulator-row .tabulator-cell.tabulator-frozen,
+.tabulator .tabulator-header .tabulator-col.tabulator-moving,
+.tabulator-row.tabulator-row-moving {
+  background: var(--_solid);
+  color: var(--_solid-text);
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-moving,
+.tabulator-row.tabulator-row-moving {
+  border-color: var(--_line-strong);
+}
+.tabulator-row.tabulator-moving {
+  border-top-color: var(--_line);
+  border-bottom-color: var(--_line);
+}
+.tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-left,
+.tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left {
+  border-right-color: var(--_line);
+}
+.tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-right,
+.tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
+  border-left-color: var(--_line);
+}
+.tabulator .tabulator-alert {
+  background: rgba(0, 0, 0, .4);
+}
+.tabulator .tabulator-alert .tabulator-alert-msg {
+  background: var(--_solid);
+}
+.tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-msg {
+  border-color: var(--_line-strong);
+  color: var(--_solid-text);
+}
+.tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-error {
+  border-color: #d32f2f;
+  color: var(--_solid-text);
+}
+.tabulator-popup-container {
+  border-color: var(--_line);
+  background: var(--_solid);
+  color: var(--_solid-text);
+  box-shadow: 0 0 5px 0 rgba(0, 0, 0, .2);
+}
+.tabulator-menu .tabulator-menu-item.tabulator-menu-item-submenu::after {
+  border-color: var(--_line-strong);
+}
+.tabulator-menu .tabulator-menu-separator {
+  border-top-color: var(--_line);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-menu .tabulator-menu-item:not(.tabulator-menu-item-disabled):hover {
+    background: var(--_shade-2);
+  }
+}
+.tabulator-edit-list .tabulator-edit-list-item,
+.tabulator-edit-list .tabulator-edit-list-placeholder {
+  color: inherit;
+}
+.tabulator-edit-list .tabulator-edit-list-group {
+  border-bottom-color: var(--_line);
+  color: inherit;
+}
+.tabulator-edit-list .tabulator-edit-list-item.active {
+  background: var(--_selected);
+  color: inherit;
+}
+.tabulator-edit-list .tabulator-edit-list-item.active.focused,
+.tabulator-edit-list .tabulator-edit-list-item.focused {
+  outline-color: var(--_accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabulator-edit-list .tabulator-edit-list-item:hover {
+    background: var(--_shade-3);
+    color: inherit;
+  }
+}
+
+/* Right-to-left languages */
+
+.tabulator.tabulator-rtl .tabulator-header .tabulator-col,
+.tabulator.tabulator-rtl .tabulator-row .tabulator-cell,
+.tabulator.tabulator-rtl .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left {
+  border-left-color: var(--_line);
+}
+.tabulator.tabulator-rtl .tabulator-row .tabulator-cell .tabulator-data-tree-branch,
+.tabulator.tabulator-rtl .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
+  border-right-color: var(--_line);
+}
