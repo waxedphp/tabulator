@@ -1,3 +1,3 @@
 #!/bin/bash
 
-npm install tabulator-tables
+npm install --save-exact tabulator-tables@6.7.1

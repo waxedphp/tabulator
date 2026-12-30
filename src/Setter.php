@@ -29,6 +29,11 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
   private array $setup = [];
 
   /**
+   * @var array<mixed> $colNames
+   */
+  private array $colNames = [];
+
+  /**
    * @var array<mixed> $_formatters
    */
   private array $_formatters = [
@@ -50,7 +55,9 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
       "urlSuffix"=>".png",
     ],
     'link'=>[
+      "label"=>"Open",
       "labelField"=>"name",
+      "urlField"=>"url",
       "urlPrefix"=>"mailto://",
       "target"=>"_blank",
     ],
@@ -130,6 +137,7 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
   */
   function setRemotePagination(string $ajaxURL, ?int $paginationSize = null): object {
     $this->setup['pagination'] = true;
+    $this->setup['paginationMode'] = 'remote';
     $this->setup['ajaxURL'] = $ajaxURL;
     if (is_integer($paginationSize)) $this->setup['paginationSize'] = $paginationSize;
     return $this;
@@ -153,7 +161,7 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
   * @return object
   */
   function setSetup($cfg): object {
-    $this->setup = array_merge_recursive($this->setup, $cfg);
+    $this->setup = array_replace_recursive($this->setup, $cfg);
     return $this;
   }
 
@@ -183,7 +191,7 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
         $this->val[] = $row;
         $cc = array_keys($row);
         foreach ($cc as $c) {
-          if (!isset($col[$c])) {
+          if (!isset($this->col[$c])) {
             $this->col[$c] = ['title' => $c, 'field' => $c ];
             if ($c=='link'){
               $this->col[$c]['formatter']='link';
@@ -222,7 +230,8 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
     $this->fmt[$key]['formatter']=$formatter;
     $oo = [];
     foreach ($params as $k=>$v) {
-      if (isset($fmt[$k])) {
+      // names for lookup can be anything
+      if (($formatter == 'lookup') || (isset($fmt[$k]))) {
         $oo[$k]=$v;
       };
     };
@@ -253,28 +262,26 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
         $cols[] = $column1.$column2;
       };
     };
-    $bom = pack("CCC", 0xef, 0xbb, 0xbf);
-    ini_set('auto_detect_line_endings',TRUE);
     $handle = fopen($fname, "r");
+    if (!$handle) return;
+    if (fread($handle, 3) === "\xEF\xBB\xBF") {
+      $charset = 'UTF-8';
+    } else {
+      rewind($handle);
+    };
+    if ($charset != 'UTF-8') {
+      stream_filter_append($handle, 'convert.iconv.' . $charset . '/UTF-8', STREAM_FILTER_READ);// CP1250
+    };
     $i = 0;
-    while (($line = fgets($handle)) !== false) {
-      if ($i==0) {
-        if (0 === strncmp($line, $bom, 3)) {
-          //echo "BOM detected - file is UTF-8\n";
-          $charset = 'UTF-8';
-          $line = substr($line, 3);
-        }
-      };
-      if ($charset != 'UTF-8') {
-        $line = iconv($charset, 'UTF-8', $line);// CP1250
-      }
-      $row = str_getcsv($line, $delim, $separ);
+    while (($row = fgetcsv($handle, 0, $delim, $separ, "\\")) !== false) {
+      if ($row === [null]) continue; // empty line
+      $row = array_slice($row, 0, count($cols));
       $cnt = max($cnt, count($row));
-      //print_r($row);
+      $row = array_combine(array_slice($cols, 0, count($row)), $row);
       if ($i==0) {
-        $this->colNames = array_combine(array_slice($cols, 0, count($row)), $row);
+        $this->colNames = $row;
       } else {
-        $this->val[] = array_combine(array_slice($cols, 0, count($row)), $row);
+        $this->val[] = $row;
       }
       $i++;
     }

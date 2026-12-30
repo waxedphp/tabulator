@@ -13,6 +13,56 @@
         inited = false
         ;
 
+    // Data can come from anyone: only these kinds of addresses become links.
+    function isSafeUrl(url) {
+      try {
+        return ['http:', 'https:', 'mailto:', 'tel:', 'ftp:']
+          .indexOf(new URL(url, document.baseURI).protocol) >= 0;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function secureColumn(col) {
+      if (!col || typeof col != 'object') return;
+      if (Array.isArray(col.columns)) col.columns.forEach(secureColumn);
+
+      // Tabulator inserts titles as HTML, unless they have a formatter.
+      if (typeof col.titleFormatter == 'undefined') col.titleFormatter = 'plaintext';
+
+      if (col.formatter == 'link') {
+        var params = Object.assign({}, col.formatterParams);
+        var url = params.url, field = params.urlField;
+        delete params.urlField;
+        params.url = function(cell) {
+          var value = cell.getValue();
+          if (typeof url == 'string') {
+            value = url;
+          } else if (typeof url == 'function') {
+            value = url(cell);
+          } else if (field) {
+            value = String(field).split('.').reduce(function(o, key) {
+              return (o === null || typeof o == 'undefined') ? o : o[key];
+            }, cell.getData());
+          }
+          return isSafeUrl((params.urlPrefix || '') + value) ? value : '#';
+        };
+        col.formatterParams = params;
+      };
+
+      if (col.formatter == 'lookup') {
+        var names = col.formatterParams || {};
+        col.formatter = function(cell) {
+          var value = cell.getValue();
+          if (Object.prototype.hasOwnProperty.call(names, value)) return names[value];
+          if (value === null || typeof value == 'undefined') return '';
+          return document.createTextNode(value);
+        };
+      };
+    }
+
+
+
     function Instance(pluggable,element,dd){
       var that = this;
       this.pluggable = pluggable;
@@ -24,10 +74,12 @@
       this.cfg = {
       };
       this._rec = {};
+      this._settings = '';
+      this._remote = false;
       this._inited = false;
 
       this.setColumns = function(columns) {
-        if (typeof columns != 'object') return;
+        if (!Array.isArray(columns)) return;
 
         for (var i=0; i<columns.length; i++ ) {
           if ((typeof (columns[i].sorter) == 'string')&&(columns[i].sorter=='server')) {
@@ -35,16 +87,7 @@
               return true;
             };
           };
-          if ((typeof (columns[i].formatter) == 'string')&&(columns[i].formatter=='xxx')) {
-            columns[i].formatter = function(cell, formatterParams, onRendered){
-              //cell - the cell component
-              //formatterParams - parameters set for the column
-              //onRendered - function to call when the formatter has been rendered
-
-              return cell.getValue(); //return the contents of the cell;
-
-            };
-          };
+          secureColumn(columns[i]);
         };
         that.table.setColumns(columns);
 
@@ -52,7 +95,8 @@
 
       this.setContent = function(data) {
 
-        if (typeof data != 'object') return;
+        if (!data || typeof data != 'object') return;
+        if (that._remote) return; // rows come from ajaxURL
         //console.log('DATA', data);
 
         that.table.setData(data)
@@ -74,7 +118,7 @@
       this.setRecord = function(RECORD){
         if (typeof that.dd.name == 'undefined') return;
         var rec = that.pluggable.getvar(that.dd.name, RECORD);
-        if (typeof rec != 'object') { return; };
+        if (!rec || typeof rec != 'object') { return; };
 
         this._rec = Object.assign(this._rec, rec);
         if (this._inited) {
@@ -84,18 +128,24 @@
       },
 
       this._setRecord = function(){
-        
+
         if (Object.keys(this._rec).length<1) {
-          console.log('nothing to do');
+          //console.log('nothing to do');
           return;
         };
 
-        if (typeof this._rec.settings == 'object') { 
-          this._inited = false;
-          var cfg = Object.assign(defaults,this._rec.settings);
+        if (this._rec.settings && typeof this._rec.settings == 'object') {
+          var settings = this._rec.settings;
           delete this._rec.settings;
-          this._build(cfg);
-          return;
+          // Settings come with every value from PHP. Without a change
+          // there is no need to build the table again.
+          var json = JSON.stringify(settings);
+          if (json != this._settings) {
+            this._settings = json;
+            this._inited = false;
+            this._build(settings);
+            return;
+          };
         };
 
         if (typeof this._rec.columns == 'object') {
@@ -105,13 +155,17 @@
         if (typeof this._rec.value == 'object') {
           that.setContent(this._rec.value);
         };
-        
+
         this._rec = {};
 
       },
 
       this.free = function() {
-
+        if (typeof that.dd.name != 'undefined') {
+          that.pluggable.setBehavior(that.dd.name + '/download', false);
+        };
+        if (that.table) that.table.destroy();
+        that.table = null;
       },
 
       this._ajaxRequest = function(url,b,post,d){
@@ -170,9 +224,17 @@
 
 
       },
-      this._build=function(cfg) {
-        this.table = new Tabulator(that.element,cfg);
+      this._build=function(settings) {
+        // A copy: settings of one table must not get into the others.
+        var cfg = Object.assign({}, defaults, settings);
+        cfg.columns = JSON.parse(JSON.stringify(cfg.columns));
+        if (Array.isArray(cfg.columns)) cfg.columns.forEach(secureColumn);
+        this._remote = !!cfg.ajaxURL;
+        if (this.table) this.table.destroy();
+        var table = this.table = new Tabulator(that.element,cfg);
+
         this.table.on("tableBuilt", () => {
+          if (that.table !== table) return;
           that._setRecord();
           that._inited = true;
           that.pluggable.setBehavior(that.dd.name + '/download',
@@ -190,15 +252,16 @@
         this.table.on("cellDblClick", function(e, cell, c){
           //e - the click event object
           //row - row component
-          console.log(e,cell,c);
-        });        
+          //console.log(e,cell,c);
+        });
       },
 
       this.init=function() {
-        
-        this._build(defaults);
-        
-        
+
+        //this._build(defaults);
+        this._build({});
+
+
         /* {
             height:"311px",
             columns:[
@@ -233,9 +296,9 @@
             }, //set any standard parameters to pass with the request
             paginationSize:5, //optional parameter to request a certain number of rows per page
             ajaxFiltering:true,
-            
+
             ajaxSorting:false,
-            
+
             ajaxRequestFunc:that._ajaxRequest
         });
         */
