@@ -14,9 +14,12 @@ return [
     //'/tabulator/tabulator-5.3.1/dist/css/tabulator_modern.css',
     //'/tabulator/tabulator-5.3.1/dist/css/tabulator_simple.css',
     //'/tabulator/tabulator-5.3.1/dist/css/tabulator_bootstrap5.css',
-    NODE . '/tabulator-tables/dist/css/tabulator.css',
-    NODE . '/tabulator-tables/dist/css/tabulator_midnight.css',
-    $PATH . '/fix.css',
+    //NODE . '/tabulator-tables/dist/css/tabulator.css',
+    //NODE . '/tabulator-tables/dist/css/tabulator_midnight.css',
+    //$PATH . '/fix.css',
+
+    $PATH . '/tabulator.css',
+    $PATH . '/tabulator_site_dark.css',
 
   ],
 ];
