@@ -4,7 +4,7 @@ window.Tabulator = Tabulator;
 //import "./tabulator-5.3.1/dist/js/tabulator.js";
 import "./plugin.js";
 import "./tabulator.css";
-import "./tabulator_site_dark.css";
+import "./tabulator_neutral.css";
 
 //@import  "tabulator-tables";
 //import "tabulator-tables/dist/css/tabulator.css";
